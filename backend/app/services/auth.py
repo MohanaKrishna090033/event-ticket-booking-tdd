@@ -1,7 +1,7 @@
 from collections.abc import Callable
 from typing import Protocol
 
-from app.errors import EmailAlreadyRegistered, InvalidCredentials  # noqa: F401
+from app.errors import EmailAlreadyRegistered, InvalidCredentials
 from app.models import Role, User
 from app.security import hash_password, verify_password
 
@@ -33,4 +33,7 @@ class AuthService:
 
     def login(self, email: str, password: str) -> User:
         """Return the user if email and password match, else InvalidCredentials."""
-        raise NotImplementedError  # Slice 2: green step
+        user = self.users.get_by_email(email)
+        if user is None or not self.verifier(password, user.password_hash):
+            raise InvalidCredentials()
+        return user
