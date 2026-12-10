@@ -21,6 +21,17 @@ class EmailAlreadyRegistered(DomainError):
         super().__init__(f"An account with email {email} already exists")
 
 
+class InvalidCredentials(DomainError):
+    """Same message for unknown email and wrong password, so attackers can't
+    use login to find out which emails have accounts."""
+
+    status_code = 401
+    code = "INVALID_CREDENTIALS"
+
+    def __init__(self) -> None:
+        super().__init__("Invalid email or password")
+
+
 def register_error_handlers(app: FastAPI) -> None:
     """Every domain error becomes {"error": {"code": ..., "message": ...}}."""
 
