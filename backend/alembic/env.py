@@ -13,7 +13,9 @@ from app.db import Base
 config = context.config
 
 # The URL comes from app settings (env vars / .env), never from alembic.ini.
-config.set_main_option("sqlalchemy.url", get_settings().database_url)
+# Tests pass their own URL (the test database), so only fill it in when empty.
+if not config.get_main_option("sqlalchemy.url"):
+    config.set_main_option("sqlalchemy.url", get_settings().database_url)
 
 # Interpret the config file for Python logging.
 # This line sets up loggers basically.
