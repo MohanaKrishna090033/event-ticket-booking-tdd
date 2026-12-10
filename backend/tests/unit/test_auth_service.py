@@ -1,6 +1,6 @@
 import pytest
 
-from app.errors import EmailAlreadyRegistered
+from app.errors import EmailAlreadyRegistered, InvalidCredentials
 from app.models import Role, User
 from app.services.auth import AuthService
 
@@ -21,7 +21,11 @@ class FakeUserRepository:
 
 
 def _make_service() -> AuthService:
-    return AuthService(users=FakeUserRepository(), hasher=lambda p: f"hashed:{p}")
+    return AuthService(
+        users=FakeUserRepository(),
+        hasher=lambda p: f"hashed:{p}",
+        verifier=lambda p, h: h == f"hashed:{p}",
+    )
 
 
 def test_register_stores_hashed_password_not_plain_text():
@@ -44,3 +48,27 @@ def test_register_raises_when_email_already_registered():
 
     with pytest.raises(EmailAlreadyRegistered):
         service.register("Alice Again", "alice@example.com", "password123")
+
+
+def test_login_returns_the_user_for_correct_credentials():
+    service = _make_service()
+    registered = service.register("Alice", "alice@example.com", "password123")
+
+    user = service.login("alice@example.com", "password123")
+
+    assert user.id == registered.id
+
+
+def test_login_raises_for_wrong_password():
+    service = _make_service()
+    service.register("Alice", "alice@example.com", "password123")
+
+    with pytest.raises(InvalidCredentials):
+        service.login("alice@example.com", "wrong-password")
+
+
+def test_login_raises_for_unknown_email():
+    service = _make_service()
+
+    with pytest.raises(InvalidCredentials):
+        service.login("nobody@example.com", "password123")
