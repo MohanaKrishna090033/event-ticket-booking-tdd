@@ -16,5 +16,24 @@ services:
       timeout: 5s
       retries: 5
 
+  # Separate database for the test suite, so tests never touch dev data.
+  # tmpfs keeps it in memory: fast, and wiped on every restart.
+  postgres-test:
+    image: postgres:16-alpine
+    container_name: event-booking-postgres-test
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: event_booking_test
+    ports:
+      - "5433:5432"
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
 volumes:
   postgres_data:
