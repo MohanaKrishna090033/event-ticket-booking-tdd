@@ -5,8 +5,12 @@ from sqlalchemy.exc import SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from app.db import get_db
+from app.errors import register_error_handlers
+from app.routers import auth
 
 app = FastAPI(title="Event Ticket Booking API")
+register_error_handlers(app)
+app.include_router(auth.router)
 
 
 @app.get("/api/health")
